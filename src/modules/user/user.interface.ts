@@ -10,6 +10,8 @@ export interface IUser {
   bloodGroup: string;
   district: string;
   upazila: string;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export interface IAuthUser {

@@ -11,6 +11,8 @@ const userSchema = new Schema<IUser>(
     bloodGroup: String,
     district: String,
     upazila: String,
+    createdAt: Date,
+    updatedAt: Date,
   },
   { collection: "user", strict: false },
 );
