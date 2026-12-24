@@ -15,6 +15,7 @@ export default {
   port: Number(process.env.PORT) || 5000,
   mongodbUri: required("MONGODB_URI"),
   dbName: process.env.DB_NAME || "dhomoni",
+  authUrl: required("AUTH_URL").replace(/\/$/, ""),
   clientUrls: required("CLIENT_URL")
     .split(",")
     .map((url) => url.trim())
