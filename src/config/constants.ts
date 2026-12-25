@@ -10,3 +10,11 @@ export const BLOOD_GROUPS = [
 ] as const;
 
 export type BloodGroup = (typeof BLOOD_GROUPS)[number];
+
+export const DONATION_STATUSES = [
+  "pending",
+  "inprogress",
+  "done",
+  "canceled",
+] as const;
+export type DonationStatus = (typeof DONATION_STATUSES)[number];
