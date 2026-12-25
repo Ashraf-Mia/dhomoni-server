@@ -1,0 +1,45 @@
+import { Router } from "express";
+import { auth } from "../../middlewares/auth.js";
+import { requireActive } from "../../middlewares/role.js";
+import validateRequest from "../../middlewares/validateRequest.js";
+import { DonationRequestController } from "./donationRequest.controller.js";
+import { DonationRequestValidation } from "./donationRequest.validation.js";
+
+const router = Router();
+
+router.post(
+  "/",
+  auth,
+  requireActive,
+  validateRequest(DonationRequestValidation.create),
+  DonationRequestController.createRequest,
+);
+
+router.get("/my", auth, DonationRequestController.getMyRequests);
+
+router.get("/:id", auth, DonationRequestController.getRequestById);
+
+router.patch(
+  "/:id",
+  auth,
+  requireActive,
+  validateRequest(DonationRequestValidation.update),
+  DonationRequestController.updateRequest,
+);
+
+router.patch(
+  "/:id/status",
+  auth,
+  requireActive,
+  validateRequest(DonationRequestValidation.updateStatus),
+  DonationRequestController.updateStatus,
+);
+
+router.delete(
+  "/:id",
+  auth,
+  requireActive,
+  DonationRequestController.deleteRequest,
+);
+
+export const DonationRequestRoutes = router;
