@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { auth } from "../../middlewares/auth.js";
-import { requireActive } from "../../middlewares/role.js";
+import { authorize, requireActive } from "../../middlewares/role.js";
 import validateRequest from "../../middlewares/validateRequest.js";
 import { DonationRequestController } from "./donationRequest.controller.js";
 import { DonationRequestValidation } from "./donationRequest.validation.js";
@@ -13,6 +13,14 @@ router.post(
   requireActive,
   validateRequest(DonationRequestValidation.create),
   DonationRequestController.createRequest,
+);
+
+// শুধু admin ও volunteer: সব রিকোয়েস্ট
+router.get(
+  "/",
+  auth,
+  authorize("admin", "volunteer"),
+  DonationRequestController.getAllRequests,
 );
 
 router.get("/my", auth, DonationRequestController.getMyRequests);
