@@ -22,7 +22,7 @@ const updateMyProfile = catchAsync(async (req, res) => {
 });
 
 const getAllUsers = catchAsync(async (req, res) => {
-  const query = req.query as Parameters<typeof UserService.getAllUsers>[0];
+  const query = UserValidation.listQuery.parse(req.query);
   const { data, meta } = await UserService.getAllUsers(query);
   sendResponse(res, {
     statusCode: 200,
