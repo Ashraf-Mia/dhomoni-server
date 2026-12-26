@@ -18,3 +18,6 @@ export const DONATION_STATUSES = [
   "canceled",
 ] as const;
 export type DonationStatus = (typeof DONATION_STATUSES)[number];
+
+export const USER_STATUSES = ["active", "blocked"] as const;
+export type UserStatusValue = (typeof USER_STATUSES)[number];
