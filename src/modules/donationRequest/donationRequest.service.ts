@@ -39,6 +39,31 @@ const canManage = (doc: RequestDoc, user: IAuthUser) =>
 const canChangeStatus = (doc: RequestDoc, user: IAuthUser) =>
   user.role === "admin" || user.role === "volunteer" || isOwner(doc, user);
 
+// my ও all দুই তালিকার জন্য একই পেজিনেশন
+const paginate = async (filter: Record<string, unknown>, query: ListQuery) => {
+  const skip = (query.page - 1) * query.limit;
+
+  const [docs, total] = await Promise.all([
+    DonationRequest.find(filter)
+      // _id যোগ করা হয়েছে যাতে একই সময়ে বানানো রিকোয়েস্টের ক্রম পেজ বদলে এলোমেলো না হয়
+      .sort({ createdAt: -1, _id: -1 })
+      .skip(skip)
+      .limit(query.limit)
+      .lean<RequestDoc[]>(),
+    DonationRequest.countDocuments(filter),
+  ]);
+
+  return {
+    data: docs.map(toResponse),
+    meta: {
+      page: query.page,
+      limit: query.limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / query.limit)),
+    },
+  };
+};
+
 const createRequest = async (user: IAuthUser, payload: CreatePayload) => {
   const doc = await DonationRequest.create({
     ...payload,
@@ -55,27 +80,14 @@ const getMyRequests = async (userId: string, query: ListQuery) => {
     requesterId: new Types.ObjectId(userId),
   };
   if (query.status) filter.status = query.status;
+  return paginate(filter, query);
+};
 
-  const skip = (query.page - 1) * query.limit;
-
-  const [docs, total] = await Promise.all([
-    DonationRequest.find(filter)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(query.limit)
-      .lean<RequestDoc[]>(),
-    DonationRequest.countDocuments(filter),
-  ]);
-
-  return {
-    data: docs.map(toResponse),
-    meta: {
-      page: query.page,
-      limit: query.limit,
-      total,
-      totalPages: Math.max(1, Math.ceil(total / query.limit)),
-    },
-  };
+// admin ও volunteer: সবার রিকোয়েস্ট
+const getAllRequests = async (query: ListQuery) => {
+  const filter: Record<string, unknown> = {};
+  if (query.status) filter.status = query.status;
+  return paginate(filter, query);
 };
 
 const getRequestById = async (id: string) => toResponse(await findOrFail(id));
@@ -148,4 +160,5 @@ export const DonationRequestService = {
   updateRequest,
   deleteRequest,
   updateStatus,
+  getAllRequests,
 };
