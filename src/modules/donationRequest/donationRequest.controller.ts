@@ -37,6 +37,17 @@ const getAllRequests = catchAsync(async (req, res) => {
   });
 });
 
+const getPublicRequests = catchAsync(async (req, res) => {
+  const query = DonationRequestValidation.publicListQuery.parse(req.query);
+  const { data, meta } = await DonationRequestService.getPublicRequests(query);
+  sendResponse(res, {
+    statusCode: 200,
+    message: "Pending donation requests retrieved",
+    data,
+    meta,
+  });
+});
+
 const getRequestById = catchAsync(async (req, res) => {
   const data = await DonationRequestService.getRequestById(
     String(req.params.id),
@@ -88,10 +99,11 @@ const updateStatus = catchAsync(async (req, res) => {
 
 export const DonationRequestController = {
   createRequest,
+  getAllRequests,
+  getPublicRequests,
   getMyRequests,
   getRequestById,
   updateRequest,
   deleteRequest,
   updateStatus,
-  getAllRequests,
 };

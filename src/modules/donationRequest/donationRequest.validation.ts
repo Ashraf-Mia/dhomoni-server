@@ -58,14 +58,22 @@ const listQuery = z.object({
   status: z.enum(DONATION_STATUSES).optional(),
 });
 
+const publicListQuery = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(30).default(9),
+  bloodGroup: z.enum(BLOOD_GROUPS).optional(),
+});
+
 export type CreatePayload = z.infer<typeof create>;
 export type UpdatePayload = z.infer<typeof update>;
 export type UpdateStatusPayload = z.infer<typeof updateStatus>;
 export type ListQuery = z.infer<typeof listQuery>;
+export type PublicListQuery = z.infer<typeof publicListQuery>;
 
 export const DonationRequestValidation = {
   create,
   update,
   updateStatus,
   listQuery,
+  publicListQuery,
 };

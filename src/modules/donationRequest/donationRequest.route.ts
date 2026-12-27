@@ -24,7 +24,7 @@ router.get(
 );
 
 router.get("/my", auth, DonationRequestController.getMyRequests);
-
+router.get("/public", DonationRequestController.getPublicRequests);
 router.get("/:id", auth, DonationRequestController.getRequestById);
 
 router.patch(

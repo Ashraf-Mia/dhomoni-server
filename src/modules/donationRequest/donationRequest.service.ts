@@ -6,6 +6,7 @@ import type { IDonationRequest } from "./donationRequest.interface.js";
 import type {
   CreatePayload,
   ListQuery,
+  PublicListQuery,
   UpdatePayload,
   UpdateStatusPayload,
 } from "./donationRequest.validation.js";
@@ -90,6 +91,48 @@ const getAllRequests = async (query: ListQuery) => {
   return paginate(filter, query);
 };
 
+// পাবলিক তালিকার জন্য শুধু নিরাপদ ফিল্ড (ইমেইল, ঠিকানা, মেসেজ নয়)
+const toPublic = (doc: RequestDoc) => ({
+  id: String(doc._id),
+  recipientName: doc.recipientName,
+  recipientDistrict: doc.recipientDistrict,
+  recipientUpazila: doc.recipientUpazila,
+  bloodGroup: doc.bloodGroup,
+  donationDate: doc.donationDate,
+  donationTime: doc.donationTime,
+});
+
+// লগইন ছাড়াই: শুধু pending রিকোয়েস্ট
+const getPublicRequests = async (query: PublicListQuery) => {
+  const filter: Record<string, unknown> = { status: "pending" };
+  if (query.bloodGroup) filter.bloodGroup = query.bloodGroup;
+
+  const skip = (query.page - 1) * query.limit;
+
+  const [docs, total] = await Promise.all([
+    DonationRequest.find(filter)
+      // ডাটাবেস থেকেই শুধু এই ফিল্ডগুলো আসে
+      .select(
+        "recipientName recipientDistrict recipientUpazila bloodGroup donationDate donationTime",
+      )
+      .sort({ createdAt: -1, _id: -1 })
+      .skip(skip)
+      .limit(query.limit)
+      .lean<RequestDoc[]>(),
+    DonationRequest.countDocuments(filter),
+  ]);
+
+  return {
+    data: docs.map(toPublic),
+    meta: {
+      page: query.page,
+      limit: query.limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / query.limit)),
+    },
+  };
+};
+
 const getRequestById = async (id: string) => toResponse(await findOrFail(id));
 
 const updateRequest = async (
@@ -155,10 +198,11 @@ const updateStatus = async (
 
 export const DonationRequestService = {
   createRequest,
+  getAllRequests,
   getMyRequests,
+  getPublicRequests,
   getRequestById,
   updateRequest,
   deleteRequest,
   updateStatus,
-  getAllRequests,
 };
