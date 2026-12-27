@@ -97,6 +97,18 @@ const updateStatus = catchAsync(async (req, res) => {
   });
 });
 
+const donate = catchAsync(async (req, res) => {
+  const data = await DonationRequestService.donate(
+    String(req.params.id),
+    req.user!,
+  );
+  sendResponse(res, {
+    statusCode: 200,
+    message: "Thank you! You are now the donor for this request",
+    data,
+  });
+});
+
 export const DonationRequestController = {
   createRequest,
   getAllRequests,
@@ -106,4 +118,5 @@ export const DonationRequestController = {
   updateRequest,
   deleteRequest,
   updateStatus,
+  donate,
 };

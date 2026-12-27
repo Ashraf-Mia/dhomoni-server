@@ -43,6 +43,13 @@ router.patch(
   DonationRequestController.updateStatus,
 );
 
+router.patch(
+  "/:id/donate",
+  auth,
+  requireActive,
+  DonationRequestController.donate,
+);
+
 router.delete(
   "/:id",
   auth,

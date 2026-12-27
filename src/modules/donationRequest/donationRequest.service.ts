@@ -196,6 +196,40 @@ const updateStatus = async (
   return toResponse(updated);
 };
 
+// pending → inprogress, ডোনার হিসেবে নিজেকে বসায়
+const donate = async (id: string, user: IAuthUser) => {
+  const doc = await findOrFail(id);
+
+  if (isOwner(doc, user)) {
+    throw new AppError(403, "You cannot donate to your own request");
+  }
+  if (doc.status !== "pending") {
+    throw new AppError(
+      409,
+      doc.status === "inprogress"
+        ? "Someone has already accepted this request"
+        : "This request is no longer open for donation",
+    );
+  }
+
+  // শর্তসহ আপডেট: দুজন একসাথে চাপলেও শুধু একজনই সফল হবে
+  const updated = await DonationRequest.findOneAndUpdate(
+    { _id: doc._id, status: "pending" },
+    {
+      $set: {
+        status: "inprogress",
+        donor: { id: user.id, name: user.name, email: user.email },
+      },
+    },
+    { new: true },
+  ).lean<RequestDoc>();
+
+  if (!updated) {
+    throw new AppError(409, "Someone has already accepted this request");
+  }
+  return toResponse(updated);
+};
+
 export const DonationRequestService = {
   createRequest,
   getAllRequests,
@@ -205,4 +239,5 @@ export const DonationRequestService = {
   updateRequest,
   deleteRequest,
   updateStatus,
+  donate,
 };
