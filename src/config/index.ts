@@ -23,4 +23,7 @@ export default {
   stripeSecretKey: required("STRIPE_SECRET_KEY"),
 
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? "",
+
+  geminiApiKey: process.env.GEMINI_API_KEY ?? "",
+  geminiModel: process.env.GEMINI_MODEL || "gemini-3.1-flash-lite",
 };

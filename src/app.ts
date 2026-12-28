@@ -8,6 +8,8 @@ import globalErrorHandler from "./middlewares/globalErrorHandler.js";
 import { FundingController } from "./modules/funding/funding.controller.js";
 
 const app: Application = express();
+// Vercel-এর প্রক্সির পেছনে থাকলে আসল IP পেতে (rate limit-এর জন্য দরকার)
+app.set("trust proxy", 1);
 
 app.use(
   cors({
