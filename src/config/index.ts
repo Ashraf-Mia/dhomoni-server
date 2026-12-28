@@ -20,4 +20,7 @@ export default {
     .split(",")
     .map((url) => url.trim())
     .filter(Boolean),
+  stripeSecretKey: required("STRIPE_SECRET_KEY"),
+
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? "",
 };

@@ -5,6 +5,7 @@ import { connectDB } from "./config/db.js";
 import router from "./routes/index.js";
 import notFound from "./middlewares/notFound.js";
 import globalErrorHandler from "./middlewares/globalErrorHandler.js";
+import { FundingController } from "./modules/funding/funding.controller.js";
 
 const app: Application = express();
 
@@ -16,7 +17,6 @@ app.use(
     allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
-app.use(express.json());
 
 // Vercel serverless-এর জন্য: প্রতি রিকোয়েস্টে কানেকশন নিশ্চিত করা
 app.use(async (_req: Request, _res: Response, next: NextFunction) => {
@@ -27,6 +27,15 @@ app.use(async (_req: Request, _res: Response, next: NextFunction) => {
     next(error);
   }
 });
+
+// Stripe ওয়েবহুক: signature যাচাইয়ে raw body লাগে, তাই express.json()-এর আগে বসাতে হবে
+app.post(
+  "/api/funding/webhook",
+  express.raw({ type: "application/json" }),
+  FundingController.handleWebhook,
+);
+
+app.use(express.json());
 
 app.get("/", (_req, res) => {
   res.json({ success: true, message: "Dhomoni API is running" });
