@@ -10,7 +10,6 @@ import type { ListQuery } from "./funding.validation.js";
 
 type FundingDoc = IFunding & { _id: Types.ObjectId };
 
-// পাবলিকভাবে (লগইন করা সবাইকে) শুধু এই ফিল্ডগুলো দেখানো হয়, ইমেইল নয়
 const toResponse = (doc: FundingDoc) => ({
   id: String(doc._id),
   donorName: doc.donorName,
@@ -32,7 +31,7 @@ const createCheckoutSession = async (user: IAuthUser, amount: number) => {
         quantity: 1,
         price_data: {
           currency: "usd",
-          // Stripe সবসময় ক্ষুদ্রতম এককে (সেন্ট) নেয়
+
           unit_amount: amount * 100,
           product_data: {
             name: "Dhomoni donation",
@@ -54,12 +53,11 @@ const createCheckoutSession = async (user: IAuthUser, amount: number) => {
 
 // ---------- পেমেন্ট রেকর্ড (ওয়েবহুক ও confirm দুই পথেই এটা চলে) ----------
 
-// একই সেশন যতবারই আসুক, একটাই ডকুমেন্ট থাকে
 const recordPaidSession = async (session: Stripe.Checkout.Session) => {
   if (session.payment_status !== "paid") return null;
 
   const userId = session.metadata?.userId ?? session.client_reference_id;
-  // আমাদের অ্যাপের বাইরের সেশন হলে (যেমন Stripe CLI-র নমুনা ইভেন্ট) বাদ দেওয়া হয়
+
   if (!userId || !Types.ObjectId.isValid(userId)) return null;
 
   const fields = {
@@ -83,7 +81,6 @@ const recordPaidSession = async (session: Stripe.Checkout.Session) => {
     if (!doc) throw new AppError(500, "Could not record the payment");
     return doc;
   } catch (error) {
-    // ওয়েবহুক ও confirm একসাথে এলে একজন duplicate key পায়, তখন বিদ্যমানটাই ফেরত দেওয়া হয়
     if ((error as { code?: number }).code === 11000) {
       return Funding.findOne({
         stripeSessionId: session.id,
@@ -100,12 +97,10 @@ const handleWebhookEvent = async (event: Stripe.Event) => {
       await recordPaidSession(event.data.object as Stripe.Checkout.Session);
       break;
     default:
-      // বাকি ইভেন্টে কিছু করার নেই
       break;
   }
 };
 
-// ইউজার সাইটে ফিরে এলে: Stripe-কে জিজ্ঞেস করে নিশ্চিত হয়ে রেকর্ড করে
 const confirmSession = async (user: IAuthUser, sessionId: string) => {
   let session: Stripe.Checkout.Session;
   try {

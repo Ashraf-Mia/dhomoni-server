@@ -6,7 +6,6 @@ import { ChatbotValidation } from "./chatbot.validation.js";
 
 const router = Router();
 
-// লগইন লাগে না, তবে কোটা বাঁচাতে IP প্রতি মিনিটে ১০টা বার্তা
 router.post(
   "/",
   rateLimit({

@@ -15,7 +15,6 @@ router.patch(
   UserController.updateMyProfile,
 );
 
-// শুধু অ্যাডমিন
 router.get("/", auth, authorize("admin"), UserController.getAllUsers);
 router.patch(
   "/:id/status",

@@ -7,8 +7,6 @@ type Options = {
   message: string;
 };
 
-// সহজ মেমরি-ভিত্তিক সীমা (IP প্রতি)। Vercel-এ প্রতিটা instance-এর নিজস্ব মেমরি,
-// তাই এটা নরম সুরক্ষা, আসল সীমা Gemini-র নিজের কোটা
 export const rateLimit = ({
   windowMs,
   max,
@@ -31,7 +29,6 @@ export const rateLimit = ({
     recent.push(now);
     hits.set(key, recent);
 
-    // মেমরি ফুলে না ওঠার জন্য পুরোনো এন্ট্রি পরিষ্কার
     if (hits.size > 5000) {
       for (const [ip, times] of hits) {
         if (!times.some((time) => now - time < windowMs)) hits.delete(ip);

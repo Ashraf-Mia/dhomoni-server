@@ -66,7 +66,7 @@ const updateProfile = async (userId: string, payload: UpdateProfilePayload) => {
 
 const getAllUsers = async (query: ListUsersQuery) => {
   const filter: Record<string, unknown> = {};
-  // status ফিল্ড না থাকা পুরোনো ইউজারকেও active ধরা হয়
+
   if (query.status === "blocked") filter.status = "blocked";
   if (query.status === "active") filter.status = { $ne: "blocked" };
 
@@ -147,7 +147,6 @@ const updateUserRole = async (
     throw new AppError(400, "User is already an admin");
   }
 
-  // শর্তসহ আপডেট: দুই অ্যাডমিন একসাথে চাপলেও গোলমাল হবে না
   const updated = await User.findOneAndUpdate(
     { _id: targetId, role: from === "donor" ? { $in: ["donor", null] } : from },
     { $set: { role, updatedAt: new Date() } },

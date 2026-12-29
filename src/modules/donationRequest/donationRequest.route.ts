@@ -15,7 +15,6 @@ router.post(
   DonationRequestController.createRequest,
 );
 
-// শুধু admin ও volunteer: সব রিকোয়েস্ট
 router.get(
   "/",
   auth,

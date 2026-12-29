@@ -6,15 +6,12 @@ import { User } from "../user/user.model.js";
 import { IChartPoint } from "./stats.interface.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000; // Asia/Dhaka = UTC+6, DST নেই
+const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000;
 const BUCKET_COUNT: Record<ChartRange, number> = {
   daily: 14,
   weekly: 8,
   monthly: 6,
 };
-
-// ---------- তারিখের হেল্পার ----------
-// "ঢাকার তারিখ" কে UTC মধ্যরাত হিসেবে রাখা হয়, যাতে তারিখের হিসাব সহজ হয়
 
 const todayInDhaka = () =>
   new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
@@ -24,7 +21,6 @@ const toKey = (date: Date) => date.toISOString().slice(0, 10);
 const addDays = (date: Date, days: number) =>
   new Date(date.getTime() + days * DAY_MS);
 
-// সপ্তাহ শুরু সোমবার
 const mondayOf = (date: Date) => addDays(date, -((date.getUTCDay() + 6) % 7));
 
 const fmt = (date: Date, options: Intl.DateTimeFormatOptions) =>
@@ -71,7 +67,7 @@ const getOverview = async () => {
     User.countDocuments(),
     User.countDocuments({ role: { $in: ["donor", null] } }),
     DonationRequest.countDocuments(),
-    // শুধু পেমেন্ট সম্পন্ন ফান্ড যোগ করার জন্য
+
     Funding.aggregate<{ _id: null; total: number }>([
       { $match: { status: "paid" } },
       { $group: { _id: null, total: { $sum: "$amount" } } },
@@ -89,12 +85,10 @@ const getOverview = async () => {
 const getRequestsChart = async (range: ChartRange) => {
   const points = buildBuckets(range);
 
-  // প্রথম বাকেটের ঢাকা-মধ্যরাত (UTC-তে)
   const firstKey =
     points[0].key.length === 7 ? `${points[0].key}-01` : points[0].key;
   const startUtc = new Date(toDate(firstKey).getTime() - DHAKA_OFFSET_MS);
 
-  // ডেটাবেস থেকে শুধু দিনভিত্তিক সংখ্যা, সাপ্তাহিক/মাসিক হিসাব নিচে কোডে
   const rows = await DonationRequest.aggregate<{ _id: string; count: number }>([
     { $match: { createdAt: { $gte: startUtc } } },
     {
@@ -140,7 +134,6 @@ const getStatusBreakdown = async () => {
   ]);
   const counts = new Map(rows.map((row) => [row._id, row.count]));
 
-  // চারটা স্ট্যাটাসই সবসময় থাকবে, না থাকলে 0
   return DONATION_STATUSES.map((status) => ({
     status,
     count: counts.get(status) ?? 0,

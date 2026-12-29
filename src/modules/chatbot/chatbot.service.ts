@@ -41,9 +41,9 @@ const chat = async (messages: IChatMessage[]): Promise<IChatReply> => {
       model: config.geminiModel,
       system_instruction: SYSTEM_PROMPT,
       input: buildInput(messages),
-      // Google-এর সার্ভারে কথোপকথন জমিয়ে রাখা হয় না
+
       store: false,
-      // চিন্তার টোকেনও এই সীমার মধ্যে ধরা হয়, তাই সীমা একটু বড়
+
       generation_config: { max_output_tokens: 1500 },
     });
 
@@ -69,7 +69,6 @@ const chat = async (messages: IChatMessage[]): Promise<IChatReply> => {
       );
     }
 
-    // ডেভেলপমেন্টে আসল কারণ দেখানো হয় (ভুল কী, ভুল মডেল ইত্যাদি ধরতে)
     throw new AppError(
       502,
       config.env === "development"

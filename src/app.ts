@@ -8,7 +8,7 @@ import globalErrorHandler from "./middlewares/globalErrorHandler.js";
 import { FundingController } from "./modules/funding/funding.controller.js";
 
 const app: Application = express();
-// Vercel-এর প্রক্সির পেছনে থাকলে আসল IP পেতে (rate limit-এর জন্য দরকার)
+
 app.set("trust proxy", 1);
 
 app.use(
@@ -20,7 +20,6 @@ app.use(
   }),
 );
 
-// Vercel serverless-এর জন্য: প্রতি রিকোয়েস্টে কানেকশন নিশ্চিত করা
 app.use(async (_req: Request, _res: Response, next: NextFunction) => {
   try {
     await connectDB();
@@ -30,7 +29,6 @@ app.use(async (_req: Request, _res: Response, next: NextFunction) => {
   }
 });
 
-// Stripe ওয়েবহুক: signature যাচাইয়ে raw body লাগে, তাই express.json()-এর আগে বসাতে হবে
 app.post(
   "/api/funding/webhook",
   express.raw({ type: "application/json" }),

@@ -13,7 +13,6 @@ import type {
 
 type RequestDoc = IDonationRequest & { _id: Types.ObjectId };
 
-// _id → id, ObjectId → string
 const toResponse = ({ _id, requesterId, ...rest }: RequestDoc) => ({
   id: String(_id),
   requesterId: String(requesterId),
@@ -32,21 +31,18 @@ const findOrFail = async (id: string): Promise<RequestDoc> => {
 const isOwner = (doc: RequestDoc, user: IAuthUser) =>
   String(doc.requesterId) === user.id;
 
-// edit/delete: admin সব পারে, donor শুধু নিজেরটা, volunteer পারে না
 const canManage = (doc: RequestDoc, user: IAuthUser) =>
   user.role === "admin" || (user.role === "donor" && isOwner(doc, user));
 
-// done/canceled: admin ও volunteer সব পারে, donor শুধু নিজেরটা
 const canChangeStatus = (doc: RequestDoc, user: IAuthUser) =>
   user.role === "admin" || user.role === "volunteer" || isOwner(doc, user);
 
-// my ও all দুই তালিকার জন্য একই পেজিনেশন
 const paginate = async (filter: Record<string, unknown>, query: ListQuery) => {
   const skip = (query.page - 1) * query.limit;
 
   const [docs, total] = await Promise.all([
     DonationRequest.find(filter)
-      // _id যোগ করা হয়েছে যাতে একই সময়ে বানানো রিকোয়েস্টের ক্রম পেজ বদলে এলোমেলো না হয়
+
       .sort({ createdAt: -1, _id: -1 })
       .skip(skip)
       .limit(query.limit)
@@ -84,14 +80,12 @@ const getMyRequests = async (userId: string, query: ListQuery) => {
   return paginate(filter, query);
 };
 
-// admin ও volunteer: সবার রিকোয়েস্ট
 const getAllRequests = async (query: ListQuery) => {
   const filter: Record<string, unknown> = {};
   if (query.status) filter.status = query.status;
   return paginate(filter, query);
 };
 
-// পাবলিক তালিকার জন্য শুধু নিরাপদ ফিল্ড (ইমেইল, ঠিকানা, মেসেজ নয়)
 const toPublic = (doc: RequestDoc) => ({
   id: String(doc._id),
   recipientName: doc.recipientName,
@@ -102,7 +96,6 @@ const toPublic = (doc: RequestDoc) => ({
   donationTime: doc.donationTime,
 });
 
-// লগইন ছাড়াই: শুধু pending রিকোয়েস্ট
 const getPublicRequests = async (query: PublicListQuery) => {
   const filter: Record<string, unknown> = { status: "pending" };
   if (query.bloodGroup) filter.bloodGroup = query.bloodGroup;
@@ -111,7 +104,7 @@ const getPublicRequests = async (query: PublicListQuery) => {
 
   const [docs, total] = await Promise.all([
     DonationRequest.find(filter)
-      // ডাটাবেস থেকেই শুধু এই ফিল্ডগুলো আসে
+
       .select(
         "recipientName recipientDistrict recipientUpazila bloodGroup donationDate donationTime",
       )
@@ -196,7 +189,6 @@ const updateStatus = async (
   return toResponse(updated);
 };
 
-// pending → inprogress, ডোনার হিসেবে নিজেকে বসায়
 const donate = async (id: string, user: IAuthUser) => {
   const doc = await findOrFail(id);
 
@@ -212,7 +204,6 @@ const donate = async (id: string, user: IAuthUser) => {
     );
   }
 
-  // শর্তসহ আপডেট: দুজন একসাথে চাপলেও শুধু একজনই সফল হবে
   const updated = await DonationRequest.findOneAndUpdate(
     { _id: doc._id, status: "pending" },
     {

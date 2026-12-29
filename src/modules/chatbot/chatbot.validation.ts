@@ -11,7 +11,6 @@ const message = z
   })
   .strict();
 
-// strict(): অজানা ফিল্ড পাঠালে 400
 const chat = z
   .object({
     messages: z

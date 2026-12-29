@@ -27,7 +27,7 @@ const toResult = (doc: DonorDoc, canSeeEmail: boolean): IDonorResult => ({
 const search = async (query: SearchQuery, canSeeEmail: boolean) => {
   const filter: Record<string, unknown> = {
     bloodGroup: query.bloodGroup,
-    // ব্লকড ইউজার তালিকায় আসবে না (status ফিল্ড না থাকা পুরোনো ইউজার আসবে)
+
     status: { $ne: "blocked" },
   };
   if (query.district) filter.district = query.district;
@@ -37,7 +37,7 @@ const search = async (query: SearchQuery, canSeeEmail: boolean) => {
 
   const [docs, total] = await Promise.all([
     User.find(filter)
-      // ইমেইল ডাটাবেস থেকেই আনা হয় না, যদি দেখার অনুমতি না থাকে
+
       .select(canSeeEmail ? `${PUBLIC_FIELDS} email` : PUBLIC_FIELDS)
       .sort({ name: 1, _id: 1 })
       .skip(skip)

@@ -5,7 +5,7 @@ import { DonorValidation } from "./donor.validation.js";
 
 const searchDonors = catchAsync(async (req, res) => {
   const query = DonorValidation.searchQuery.parse(req.query);
-  // req.user আছে মানে লগইন করা, তখন ইমেইলও দেখানো হয়
+
   const { data, meta } = await DonorService.search(query, Boolean(req.user));
   sendResponse(res, {
     statusCode: 200,

@@ -18,7 +18,6 @@ declare global {
   }
 }
 
-// পাবলিক কী ক্লায়েন্টের বেটার অথ থেকে আসে এবং cache হয়
 const jwks = createRemoteJWKSet(new URL(`${config.authUrl}/api/auth/jwks`));
 
 const resolveUser = async (header?: string): Promise<IAuthUser> => {
@@ -43,7 +42,6 @@ const resolveUser = async (header?: string): Promise<IAuthUser> => {
     throw new AppError(401, "Unauthorized: invalid token");
   }
 
-  // role ও status সবসময় ডাটাবেস থেকে (টোকেন থেকে নয়)
   const user = await User.findById(userId)
     .select("name email role status")
     .lean();
@@ -58,20 +56,16 @@ const resolveUser = async (header?: string): Promise<IAuthUser> => {
   };
 };
 
-// প্রাইভেট রুটের জন্য: টোকেন না থাকলে বা ভুল হলে 401
 export const auth = catchAsync(async (req, _res, next) => {
   req.user = await resolveUser(req.headers.authorization);
   next();
 });
 
-// পাবলিক রুটের জন্য: টোকেন থাকলে ইউজার বসায়, না থাকলে বা ভুল হলে বেনামী হিসেবে চলে
 export const optionalAuth = catchAsync(async (req, _res, next) => {
   if (req.headers.authorization) {
     try {
       req.user = await resolveUser(req.headers.authorization);
-    } catch {
-      // ভুল টোকেন হলে বেনামী ধরা হবে, এখানে আটকানো হয় না
-    }
+    } catch {}
   }
   next();
 });

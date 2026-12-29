@@ -7,7 +7,6 @@ import { FundingValidation } from "./funding.validation.js";
 
 const router = Router();
 
-// ব্লকড ইউজার নতুন পেমেন্ট শুরু করতে পারে না
 router.post(
   "/checkout",
   auth,
@@ -16,7 +15,6 @@ router.post(
   FundingController.createCheckout,
 );
 
-// টাকা কেটে গেলে ব্লকড ইউজারের পেমেন্টও যেন হারিয়ে না যায়, তাই requireActive নেই
 router.post(
   "/confirm",
   auth,

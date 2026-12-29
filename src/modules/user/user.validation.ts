@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { BLOOD_GROUPS, USER_STATUSES } from "../../config/constants.js";
 
-// strict(): email, role, status বা অজানা ফিল্ড পাঠালে সাথে সাথে 400
 const updateProfile = z
   .object({
     name: z
@@ -29,11 +28,8 @@ export type ListUsersQuery = z.infer<typeof listQuery>;
 export type UpdateStatusPayload = z.infer<typeof updateStatus>;
 export type UpdateRolePayload = z.infer<typeof updateRole>;
 
-// export const UserValidation = { updateProfile };
-
 const updateStatus = z.object({ status: z.enum(USER_STATUSES) }).strict();
 
-// শুধু উপরে ওঠানো যায়: donor → volunteer, donor/volunteer → admin
 const updateRole = z.object({ role: z.enum(["volunteer", "admin"]) }).strict();
 export const UserValidation = {
   updateProfile,

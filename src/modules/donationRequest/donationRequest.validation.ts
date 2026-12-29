@@ -36,7 +36,6 @@ const requestFields = {
     .max(1000),
 };
 
-// strict(): status বা অন্য কোনো বাড়তি ফিল্ড পাঠালে 400
 const create = z
   .object(requestFields)
   .strict()
@@ -45,7 +44,6 @@ const create = z
     path: ["donationDate"],
   });
 
-// edit-এ পুরোনো তারিখের রিকোয়েস্টও সম্পাদনা করা যাবে, তাই অতীত-চেক নেই
 const update = z.object(requestFields).strict();
 
 const updateStatus = z

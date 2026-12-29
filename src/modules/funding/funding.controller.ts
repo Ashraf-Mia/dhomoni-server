@@ -41,7 +41,6 @@ const getFunds = catchAsync(async (req, res) => {
   });
 });
 
-// Stripe এটা কল করে। body এখানে raw Buffer (app.ts-এ express.raw বসানো)
 const handleWebhook = catchAsync(async (req, res) => {
   if (!config.stripeWebhookSecret) {
     throw new AppError(503, "Stripe webhook is not configured");
