@@ -10,6 +10,14 @@ import type {
   UserStatus,
 } from "../modules/user/user.interface.js";
 
+declare global {
+  namespace Express {
+    interface Request {
+      user?: IAuthUser;
+    }
+  }
+}
+
 // পাবলিক কী ক্লায়েন্টের বেটার অথ থেকে আসে এবং cache হয়
 const jwks = createRemoteJWKSet(new URL(`${config.authUrl}/api/auth/jwks`));
 
